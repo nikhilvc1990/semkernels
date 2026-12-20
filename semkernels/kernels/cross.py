@@ -43,7 +43,7 @@ from .ssk import (
     ssk_dp_pair,
     ssk_sparse_features,
 )
-from .wdk import wdk_pair
+from .wdk import _is_inverse, wdk_pair
 
 
 # ------------------------------------------------------------------ helpers
@@ -238,28 +238,30 @@ def _grid_cross(data, offsets, M, L, lam):
 
 # ----------------------------------------------------------------------- WDK
 @njit(parallel=True, cache=True)
-def _wdk_cross(data, offsets, M, degree, shift, K, dn, dt):
+def _wdk_cross(data, offsets, M, degree, shift, inverse, K, dn, dt):
     N = offsets.shape[0] - 1 - M
     for i in prange(M + N):
         x = data[offsets[i]:offsets[i + 1]]
         if i < M:
-            dn[i] = wdk_pair(x, x, degree, shift)
+            dn[i] = wdk_pair(x, x, degree, shift, inverse)
             for j in range(N):
-                K[i, j] = wdk_pair(x, data[offsets[M + j]:offsets[M + j + 1]], degree, shift)
+                K[i, j] = wdk_pair(x, data[offsets[M + j]:offsets[M + j + 1]], degree, shift, inverse)
         else:
-            dt[i - M] = wdk_pair(x, x, degree, shift)
+            dt[i - M] = wdk_pair(x, x, degree, shift, inverse)
 
 
 def wdk_cross(docs_new, docs_train, degree: int = 3, shift: int = 0, granularity: str = "char",
-              normalize: bool = True, verbose: bool = False, label: str = "wdk"):
+              normalize: bool = True, verbose: bool = False, label: str = "wdk",
+              shift_weighting: str = "uniform"):
     """Weighted Degree kernel (with optional shift) between new and training documents."""
+    inverse = _is_inverse(shift_weighting)
     t0 = time.perf_counter()
     M, N = len(docs_new), len(docs_train)
     data, offsets = encode(list(docs_new) + list(docs_train), granularity)
     K = np.zeros((M, N))
     dn = np.zeros(M)
     dt = np.zeros(N)
-    _wdk_cross(data, offsets, M, int(degree), int(shift), K, dn, dt)
+    _wdk_cross(data, offsets, M, int(degree), int(shift), inverse, K, dn, dt)
     return _finish(K, dn, dt, normalize, verbose, label, t0)
 
 

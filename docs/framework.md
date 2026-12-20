@@ -55,6 +55,7 @@ general, and show negative eigenvalues on ordinary corpora
 | `sc` (Simpson) | divides by the smaller set size |
 | `skc` (second Kulczynski) | averages two asymmetric ratios |
 | `dsk` (Levenshtein distance substitution) | the edit distance is not negative-definite, so no `type` is guaranteed PSD |
+| `wdk` with `shift > 0` | matches at every shift count equally; `shift_weighting="inverse"` is PSD (not in `NON_PSD_KERNELS`, since `shift=0` is PSD) |
 
 An SVM still trains on an indefinite matrix, but the optimisation is no longer
 convex and results can be unstable. `TextKernel(psd="clip")` sets the negative

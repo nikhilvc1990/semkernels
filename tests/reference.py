@@ -51,12 +51,13 @@ def spectrum_bruteforce(s, t, n):
     return float(sum(v * b[u] for u, v in a.items()))
 
 
-def wdk_bruteforce(x, y, degree, shift=0):
-    """Textbook definition: sum_s sum_k beta_k sum_i [x[i:i+k] == y[i+s:i+s+k]],
+def wdk_bruteforce(x, y, degree, shift=0, shift_weighting="uniform"):
+    """Textbook definition: sum_s delta_s sum_k beta_k sum_i [x[i:i+k] == y[i+s:i+s+k]],
     positions restricted to the overlapping (compared) region."""
     beta = [0.0] + [2.0 * (degree - k + 1) / (degree * (degree + 1)) for k in range(1, degree + 1)]
     total = 0.0
     for s in range(-shift, shift + 1):
+        delta = 1 / (2 * (abs(s) + 1)) if shift_weighting == "inverse" and s else 1.0
         if s <= 0:
             L, xs, ys = max(min(len(x), len(y) + s), 0), 0, -s
         else:
@@ -64,7 +65,7 @@ def wdk_bruteforce(x, y, degree, shift=0):
         for k in range(1, degree + 1):
             for i in range(L - k + 1):
                 if list(x[xs + i:xs + i + k]) == list(y[ys + i:ys + i + k]):
-                    total += beta[k]
+                    total += delta * beta[k]
     return total
 
 

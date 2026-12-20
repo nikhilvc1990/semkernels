@@ -41,11 +41,11 @@ from sklearn.base import BaseEstimator, TransformerMixin
 
 from .kernels import (
     DEFAULT_PRESET,
-    NON_PSD_KERNELS,
     compute_kernel,
     cosine_cross,
     cosine_gram,
     cross_kernel,
+    may_be_indefinite,
 )
 from .kernels.base import clip_spectrum, linear_gram, psd_projector
 from .kernels.cross import linear_cross
@@ -134,7 +134,7 @@ class TextKernel(TransformerMixin, BaseEstimator):
         ``"clip"`` sets the negative eigenvalues of the training kernel to zero
         (spectrum clipping) and maps ``transform`` consistently into the same
         positive part. Use it with kernels that are not positive semi-definite
-        (see :data:`semkernels.kernels.NON_PSD_KERNELS`). :meth:`kernel`
+        (see :func:`semkernels.kernels.may_be_indefinite`). :meth:`kernel`
         always returns the raw kernel.
 
     Attributes
@@ -369,7 +369,8 @@ class TextKernel(TransformerMixin, BaseEstimator):
         self.train_ = self._represent(X, embeddings, theta=theta)
         self.n_train_ = self.train_["n"]
         if (self.psd is None and self.text_kernel is not None
-                and self.text_kernel.lower() in NON_PSD_KERNELS):
+                and may_be_indefinite(self.text_kernel, self.kernel_preset,
+                                      **(self.kernel_params or {}))):
             warnings.warn(f"text_kernel={self.text_kernel!r} is not positive semi-definite in "
                           f"general; pass psd='clip' to clip its negative eigenvalues",
                           UserWarning, stacklevel=2)

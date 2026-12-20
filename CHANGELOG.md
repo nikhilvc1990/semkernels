@@ -30,6 +30,8 @@ All notable changes are listed here. The format follows
   `NON_PSD_KERNELS`: spectrum clipping for the kernels that are not positive
   semi-definite (`sc`, `skc`, `dsk`), with a warning when they are used
   without it. Documented in the framework guide with a memory section.
+- `shift_weighting="inverse"` for the weighted degree kernel: shifts weighted
+  by 1 / (2 (|s| + 1)), which keeps `wdk` positive semi-definite for `shift > 0`.
 
 ### Changed
 - Requires Python 3.10 or newer (3.9 is end-of-life and no longer on GitHub's Ubuntu runners).
@@ -54,6 +56,8 @@ All notable changes are listed here. The format follows
 - `SemanticTextKernel` with a non-Word2Vec embedding (e.g. `embedding="tfidf"`)
   failed because the preset's Word2Vec settings were passed to the other
   embedding. They now apply only when `embedding="word2vec"`.
+- `TextKernel` now warns for `wdk` with `shift > 0` and the default uniform shift
+  weights, which is not positive semi-definite in general.
 - Removed an unused SSK helper that referenced an undefined function.
 
 ## [0.2.0] - 2026-12-06

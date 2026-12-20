@@ -44,7 +44,8 @@ def brute(name, a, b, granularity="char", **p):
     if name == "ssk":
         return ref.ssk_bruteforce(a, b, p.get("n", 3), p.get("lam", 0.1))
     if name == "wdk":
-        return ref.wdk_bruteforce(a, b, p.get("degree", 3), p.get("shift", 0))
+        return ref.wdk_bruteforce(a, b, p.get("degree", 3), p.get("shift", 0),
+                                  p.get("shift_weighting", "uniform"))
     if name == "dsk":
         d = ref.levenshtein(a, b)
         lin = 0.5 * (len(a) ** 2 + len(b) ** 2 - d ** 2)
@@ -83,6 +84,7 @@ CASES = [
     ("ssk", {"n": 3, "lam": 0.7, "backend": "grid", "granularity": "token"}),
     ("wdk", {"degree": 3}),
     ("wdk", {"degree": 2, "shift": 1, "granularity": "token"}),
+    ("wdk", {"degree": 3, "shift": 2, "shift_weighting": "inverse"}),
     ("dsk", {}),
     ("dsk", {"type": "poly", "gamma": 0.01, "degree": 2}),
     ("dsk", {"type": "rbf", "gamma": 0.01, "granularity": "token"}),

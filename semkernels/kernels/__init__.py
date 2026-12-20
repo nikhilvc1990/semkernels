@@ -71,6 +71,7 @@ for _code, _name in COEFFICIENT_NAMES.items():
 # divide by min / mean of the set sizes; the distance substitution kernel is
 # PSD only for type="rbf" with a negative-definite distance, which the
 # Levenshtein distance is not.  Use TextKernel(psd="clip") or clip_spectrum().
+# "wdk" depends on its parameters: see may_be_indefinite().
 NON_PSD_KERNELS = frozenset({"sc", "skc", "dsk"})
 
 # Kernel parameter presets shared by the papers.
@@ -112,6 +113,16 @@ def kernel_params(name: str, preset: str | None = DEFAULT_PRESET, **overrides) -
     return params
 
 
+def may_be_indefinite(name: str, preset: str | None = DEFAULT_PRESET, **params) -> bool:
+    """Whether kernel ``name`` with these parameters is not positive semi-definite
+    in general: the :data:`NON_PSD_KERNELS`, and ``wdk`` with uniformly weighted shifts."""
+    key = name.lower()
+    if key == "wdk":
+        p = kernel_params(key, preset, **params)
+        return p.get("shift", 0) > 0 and p.get("shift_weighting", "uniform") == "uniform"
+    return key in NON_PSD_KERNELS
+
+
 def compute_kernel(name: str, docs, preset: str | None = DEFAULT_PRESET, **params):
     """Gram matrix of kernel ``name`` (see :data:`KERNELS`) on token lists ``docs``.
 
@@ -139,4 +150,4 @@ __all__ = ["cross_kernel", "CROSS_KERNELS", "cosine_cross", "linear_cross", "nor
            "ssk_gram", "wdk_gram", "dsk_gram", "word_gram", "spectrum_gram", "coefficient_gram",
            "explicit_gram", "word_features", "char_ngram_features", "token_ngram_features",
            "linear_gram", "cosine_gram", "l2_normalize_rows", "clip_spectrum", "psd_projector",
-           "NON_PSD_KERNELS"]
+           "NON_PSD_KERNELS", "may_be_indefinite"]
